@@ -1,0 +1,44 @@
+name: Update demand
+
+on:
+  schedule:
+    - cron: "0 13 * * *"  # 13:00 UTC = 8 am EST (9 am in summer), after IESO's ~7:30 am refresh
+  workflow_dispatch:       # adds a "Run workflow" button in the Actions tab
+
+permissions:
+  contents: write          # lets the job push the updated CSV
+
+concurrency:
+  group: update-demand     # never run two copies at once
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Append new and revised hours
+        run: python src/update_demand.py
+
+      - name: Commit updated CSV (only if it changed)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898273+github-actions[bot]@users.noreply.github.com"
+          git add data/PUB_Demand.csv
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "Update demand data $(date -u +'%Y-%m-%d')"
+            git push
+          fi
