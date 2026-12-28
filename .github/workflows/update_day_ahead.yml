@@ -1,0 +1,46 @@
+name: Update day-ahead
+
+on:
+  schedule:
+    - cron: "0 20 * * *"  # 20:00 UTC = 3 pm EST (4 pm in summer), after IESO's ~1:31 pm publish
+    - cron: "0 1 * * *"   # 01:00 UTC = 8 pm EST (9 pm in summer), backup in case IESO publishes late
+  workflow_dispatch:       # adds a "Run workflow" button in the Actions tab
+
+permissions:
+  contents: write          # lets the job push the updated CSV
+
+concurrency:
+  group: update-day-ahead  # never run two copies at once
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Append tomorrow's day-ahead totals
+        run: python src/update_day_ahead.py
+
+      - name: Commit updated CSV (only if it changed)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898273+github-actions[bot]@users.noreply.github.com"
+          git add data/bronze/PUB_DATotals.csv
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "Update day-ahead data $(date -u +'%Y-%m-%d')"
+            git pull --rebase   # pick up any commits pushed since checkout
+            git push
+          fi

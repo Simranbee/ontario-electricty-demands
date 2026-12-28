@@ -15,7 +15,7 @@ import pandas as pd
 import requests
 
 DEMAND_URL = "https://reports-public.ieso.ca/public/Demand/PUB_Demand.csv"
-HIST_PATH = Path(__file__).resolve().parent.parent / "data" / "PUB_Demand.csv"
+HIST_PATH = Path(__file__).resolve().parent.parent / "data" / "bronze" / "PUB_Demand.csv"
 WINDOW_DAYS = 30
 
 KEY_COLS = ["Date", "Hour"]
