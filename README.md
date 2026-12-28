@@ -7,6 +7,7 @@ what was forecast and what really happened
 which neighbourhoods spiked
 whether Peak Perks made a difference
 
-Everything else is open, including the order, the tools and the steps I suggested earlier.
-
-To start your roadmap: when it's finished, what do you want someone to be able to see or do with it? Rough thoughts are fine, and we can work backwards from there.
+Step 1 is going to be
+getting the demand data recorded in (what the actual use was), 
+the forecast data recorded in (what ieso predicted it would be) 
+and the temperature recorded in (since use is correlated to weather
